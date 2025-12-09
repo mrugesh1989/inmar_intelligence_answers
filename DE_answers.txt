@@ -1,0 +1,88 @@
+Answers of questions from PDF
+
+## Question - 1 : Given the Employee table below, Write a SQL query to fetch the count of
+employees by department with counts sorted in descending order.
+
+select department, count(*) AS employee_count
+from Employee
+group by department
+order by employee_count desc;
+
+****************************************************************************************************************************
+
+## Question - 2 : Given a Product table with three columns:
+ID, UnitPrice, DepartmentID
+10, 1000, 2
+20, 5000, 3
+30, 3000, 2
+and a Department table with two columns:
+ID, DepartmentName
+1, Toys
+2, Furniture
+3, Hardware
+Write a SQL query that returns the Department Names along with the unit price amount of the
+most expensive product sold in each respective department.
+
+select d.DepartmentName, max(p.UnitPrice) AS max_unit_price
+from Department d
+inner join Product p ON d.ID = p.DepartmentID
+group by d.DepartmentName;
+
+****************************************************************************************************************************
+
+## Question - 3 : Let’s say you have a CSV input file that contains thousands of credit card
+transactions. Write a simple block of Python code that (a) reads the input file (and all of its transactions) and
+(b) calculates the average transaction amount across all records.
+
+# Calculate and print the average of the TransactionAmount column
+import pandas as pd
+print(pd.read_csv('transactions.csv')['TransactionAmount'].mean())
+
+****************************************************************************************************************************
+
+## Question - 4 : Write a code snippet that generates the square of every element in the list lst in
+a pythonic way.
+
+lst = [1, 2, 3, 4]
+print([x**2 for x in lst])
+
+****************************************************************************************************************************
+
+## Question - 5: Given an integer array nums, write a Python function that returns True if the
+array has duplicates. Otherwise, the function should return False.
+
+def has_duplicates(nums):
+    return len(nums) != len(set(nums))
+
+****************************************************************************************************************************
+
+## Question - 6 ( Bonus )
+I would implement this as an ELT pipeline on AWS using:
+
+Orchestration: Apache Airflow – schedules the nightly DAG
+Extraction: Python + pandas/SQLAlchemy to pull the 20–25 tables from the legacy DB and export each as CSV
+Raw storage: Land raw CSVs in S3 partitioned by date 
+Transformation: AWS Glue PySpark jobs (or Airflow + EMR) to read raw CSVs, filter, join, cleanse, and write transformed Parquet files to s3
+Loading: 
+		- Use AWS Glue Crawlers to catalog the processed zone
+		- load into Redshift Spectrum or Athena for analytics
+		- optionally create materialized views in Redshift for reporting
+Archiving & Governance: 
+		- S3 lifecycle policies for cost control
+		- Lake Formation for access control
+		- Great Expectations for data quality checks
+
+****************************************************************************************************************************
+
+## Question - 8 ( Bonus )
+Pharmacy chain database design (high-level)
+Key entities and considerations:
+
+Pharmacies (pharmacy_id PK, name, address, city, state, zip, phone, latitude/longitude, is_24_hour)
+Employees (employee_id PK, pharmacy_id FK, full_name, role ENUM('Pharmacist','Tech','Manager'), license_number, hire_date)
+Customers (customer_id PK, full_name, dob, phone, email, preferred_pharmacy_id FK)
+Drugs (ndc PK (11-digit), brand_name, generic_name, strength, form, is_generic)
+Inventory (inventory_id PK, pharmacy_id FK, ndc FK, lot_number, expiration_date, quantity_on_hand, reorder_threshold)
+Prescriptions (rx_number PK, customer_id FK, ndc FK, prescriber_npi, quantity_dispensed, days_supply, refills_authorized, refills_remaining, written_date, fill_date, pharmacist_id FK, status)
+Transactions (transaction_id PK, pharmacy_id FK, customer_id FK, datetime, total_amount, payment_method)
+Transaction_Items (line_id PK, transaction_id FK, rx_number FK NULLable, ndc FK, quantity, price, is_insurance_billed)
